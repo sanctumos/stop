@@ -27,7 +27,10 @@ _SCREEN_LINE_RE = re.compile(
 _STARTED_FMTS = (
     "%m/%d/%Y %I:%M:%S %p",
     "%m/%d/%Y %H:%M:%S",
+    "%m/%d/%y %I:%M:%S %p",  # GNU screen short year (Talyn)
+    "%m/%d/%y %H:%M:%S",
     "%d/%m/%Y %H:%M:%S",
+    "%d/%m/%y %H:%M:%S",
 )
 
 

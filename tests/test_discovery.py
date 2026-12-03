@@ -47,6 +47,30 @@ def test_agent_list_uses_screen_uptime_not_activity():
     assert time.time() - athena.started_at_epoch > 86400
 
 
+
+def test_parse_screen_started_short_and_long_year():
+    """GNU screen prints either 4-digit or 2-digit years depending on build/locale."""
+    from datetime import datetime
+
+    from stop.parsers import parse_screen_list, parse_screen_started
+
+    long_am = "09/07/2026 06:32:01 PM"
+    short_24 = "12/03/26 15:38:03"
+    assert parse_screen_started(long_am) == datetime.strptime(
+        long_am, "%m/%d/%Y %I:%M:%S %p"
+    ).timestamp()
+    assert parse_screen_started(short_24) == datetime.strptime(
+        short_24, "%m/%d/%y %H:%M:%S"
+    ).timestamp()
+
+    sessions = parse_screen_list(
+        "\t946309.smcp\t(12/03/26 15:38:03)\t(Detached)\n"
+        "\t1818.broca-athena\t(09/07/2026 06:32:01 PM)\t(Detached)\n"
+    )
+    by = {s.name: s for s in sessions}
+    assert by["smcp"].started_at_epoch > 0
+    assert by["broca-athena"].started_at_epoch > 0
+
 def test_parse_screen_dead():
     text = (FIXTURE / "screen-list.1.txt").read_text()
     by = {s.name: s for s in parse_screen_list(text)}
